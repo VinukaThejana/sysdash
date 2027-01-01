@@ -2,7 +2,9 @@
 //! network and process stats, systemd service management and a disk-usage browser.
 //!
 //! Usage: `sysdash` runs the web server; `sysdash tui` shows the main stats in the terminal, in
-//! the terminal theme's colours (`--truecolor` for the web dashboard's exact pastels).
+//! the terminal theme's colours (`--truecolor` for the web dashboard's exact pastels), and
+//! `sysdash tui cpu` (or another [`Panel`]) shows one part of them.
+//! `sysdash rex` tiles those parts into a Rex session.
 //!
 //! Configuration (environment):
 //! - `BIND` — defaults to `127.0.0.1:8091`, this machine only. Set it to a private address
@@ -11,6 +13,7 @@
 
 mod agents;
 mod metrics;
+mod rex;
 mod routes;
 mod storage;
 mod systemd;
@@ -21,6 +24,7 @@ use std::{env, io::IsTerminal};
 
 use routes::{AppState, OwnUid};
 use systemd::Systemd;
+use tui::panel::Panel;
 
 #[tokio::main]
 async fn main() -> std::io::Result<()> {
@@ -28,18 +32,45 @@ async fn main() -> std::io::Result<()> {
         None => {}
         // Before logging starts: log lines on stdout would tear through the full-screen view.
         Some("tui") => {
-            let truecolor = env::args().skip(2).any(|a| a == "--truecolor");
+            let (flags, panels): (Vec<_>, Vec<_>) = env::args().skip(2).partition(|a| a.starts_with("--"));
+            let truecolor = flags.iter().any(|a| a == "--truecolor");
             let console = env::var("TERM").is_ok_and(|t| t == "linux");
             let palette = match (truecolor, console) {
                 (true, _) => &tui::Palette::TRUECOLOR,
                 (false, true) => &tui::Palette::CONSOLE,
                 (false, false) => &tui::Palette::ANSI,
             };
-            return tui::run(palette).await;
+            return match panels.first().map(|name| name.parse::<Panel>()) {
+                None => tui::run(palette).await,
+                Some(Ok(panel)) => tui::panel::run(panel, palette).await,
+                Some(Err(e)) => {
+                    eprintln!("sysdash: {e}");
+                    std::process::exit(2);
+                }
+            };
+        }
+        Some("rex") => {
+            let args: Vec<String> = env::args().skip(2).collect();
+            let fresh = match args.iter().map(String::as_str).collect::<Vec<_>>()[..] {
+                [] => false,
+                ["--fresh"] => true,
+                _ => {
+                    eprintln!("usage: sysdash rex [--fresh]");
+                    std::process::exit(2);
+                }
+            };
+            match rex::open(fresh).await {
+                Ok(message) => println!("{message}"),
+                Err(e) => {
+                    eprintln!("sysdash: {e}");
+                    std::process::exit(1);
+                }
+            }
+            return Ok(());
         }
         Some("-h" | "--help" | "help") => {
             println!(
-                "usage: sysdash [tui [--truecolor]]\n  (none)  run the web dashboard (BIND, default 127.0.0.1:8091)\n  tui     show the main stats in this terminal in its own theme colours; q quits\n          --truecolor uses the web dashboard's exact pastels instead"
+                "usage: sysdash [tui [PANEL] [--truecolor] | rex [--fresh]]\n  (none)  run the web dashboard (BIND, default 127.0.0.1:8091)\n  tui     show the main stats in this terminal in its own theme colours; q quits\n          PANEL shows one part to fit a small pane: cpu, memory, storage, network,\n          agents or processes\n          --truecolor uses the web dashboard's exact pastels instead\n  rex     open those parts as a Rex session named sys, laid out for a phone\n          --fresh closes an existing sys session and builds a new one"
             );
             return Ok(());
         }

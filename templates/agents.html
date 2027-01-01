@@ -4,7 +4,7 @@
     <h2 id="agents-title">Agents</h2>
     <p class="panel-note">{{ summary }}</p>
   </header>
-  {% if let Some(e) = herdr_error %}<p class="agents-note">{{ e }}. Showing agents found by process only.</p>{% endif %}
+  {% if let Some(e) = rex_error %}<p class="agents-note">{{ e }}. Showing agents found by process only.</p>{% endif %}
   <ul class="agent-list">
     {% for a in rows %}
     <li class="agent" data-status="{{ a.status }}">

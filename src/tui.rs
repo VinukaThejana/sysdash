@@ -6,6 +6,8 @@
 //!
 //! Both reuse the web dashboard's view models, so every number is formatted as on the page.
 
+pub mod panel;
+
 use std::time::{Duration, Instant};
 
 use ratatui::{
@@ -331,11 +333,8 @@ fn agents_section(f: &mut Frame, heading: Rect, list: Rect, agents: &[Agent], li
         f.render_widget(Paragraph::new(Span::styled(format!("  {}", agent_label(&agent.status)), state_style)), state);
         let title_style = if matches!(agent.status.as_str(), "idle" | "done") { Style::new().fg(p.dim) } else { Style::new() };
         f.render_widget(Paragraph::new(Span::styled(agent.title.clone(), title_style)), title);
-        let place = agent.workspace.clone().unwrap_or_else(|| "outside herdr".to_owned());
-        let load = match (agent.cpu, agent.memory) {
-            (Some(cpu), Some(mem)) => format!("{cpu:>5.1}%  {:>8}", crate::views::bytes(mem)),
-            _ => String::new(),
-        };
+        let place = agent.workspace.clone().unwrap_or_else(|| "outside Rex".to_owned());
+        let load = format!("{:>5.1}%  {:>8}", agent.cpu, crate::views::bytes(agent.memory));
         // Where on the left, load in a right-aligned column so the figures line up.
         let [place_area, load_area] = Layout::horizontal([Constraint::Fill(1), Constraint::Length(17)]).areas(meta);
         f.render_widget(Paragraph::new(Span::styled(format!("{} · {place}", agent.kind), Style::new().fg(p.dim))), place_area);

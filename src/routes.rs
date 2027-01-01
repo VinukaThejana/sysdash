@@ -237,7 +237,7 @@ async fn act(
     Ok(done(message, action == Action::Delete))
 }
 
-/// The agents panel: herdr's agents and stray agent processes, with their load.
+/// The agents panel: Rex's agents and stray agent processes, with their load.
 async fn agents(
     State(snapshot): State<watch::Receiver<Arc<Snapshot>>>,
     State(agents): State<Agents>,
