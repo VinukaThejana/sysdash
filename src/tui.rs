@@ -6,6 +6,8 @@
 //!
 //! Both reuse the web dashboard's view models, so every number is formatted as on the page.
 
+pub mod panel;
+
 use std::time::{Duration, Instant};
 
 use ratatui::{

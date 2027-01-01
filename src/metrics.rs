@@ -12,7 +12,7 @@ use tokio::sync::watch;
 
 pub const SAMPLE_EVERY: Duration = Duration::from_secs(2);
 /// Points kept for the CPU and memory charts: two minutes at the sample rate.
-const HISTORY: usize = 60;
+pub const HISTORY: usize = 60;
 /// Processes kept per snapshot, enough for both the "by CPU" and "by memory" lists.
 const TOP_PROCESSES: usize = 40;
 /// Interfaces that only carry traffic between local containers, not the machine's own.

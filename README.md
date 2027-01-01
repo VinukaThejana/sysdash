@@ -59,6 +59,11 @@ network cyan, failure red, warnings yellow), so both views follow your theme, li
 `sysdash tui --truecolor` and `curl 'localhost:8091/?truecolor'` use the web dashboard's exact
 pastels instead.
 
+`sysdash tui cpu` shows one part sized for a small pane (also `memory`, `storage` with the
+battery, `network`, `agents` and `processes`). `deploy/rex.sh` tiles them into a
+[Rex](https://www.superlogical.com/rex) session named `sys`, laid out for a phone. Rex reopens
+plain shells after its server restarts, so close the session and run the script again then.
+
 `deploy/console.sh` (run with sudo) shows the view on tty1 in place of the login prompt, as a
 service with a login session but no shell, and switches the console font to Terminus.
 `--undo` puts the login prompt back.
