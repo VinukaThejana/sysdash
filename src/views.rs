@@ -479,12 +479,12 @@ impl ServiceSheet {
 #[template(path = "agents.html")]
 pub struct AgentPane {
     pub summary: String,
-    pub herdr_error: Option<String>,
+    pub rex_error: Option<String>,
     pub rows: Vec<AgentRow>,
 }
 
 pub struct AgentRow {
-    /// herdr's state or `running`; styles the row.
+    /// The state the agent reports to Rex, or `running`; styles the row.
     pub status: String,
     pub label: &'static str,
     pub title: String,
@@ -517,19 +517,19 @@ impl AgentPane {
                     place: match (&a.workspace, folder.is_empty()) {
                         (Some(w), false) => format!("{w} · {folder}"),
                         (Some(w), true) => w.clone(),
-                        (None, false) => format!("outside herdr · {folder}"),
-                        (None, true) => "outside herdr".to_owned(),
+                        (None, false) => format!("outside Rex · {folder}"),
+                        (None, true) => "outside Rex".to_owned(),
                     },
-                    cpu: a.cpu.map(|c| format!("{c:.1}%")).unwrap_or_default(),
-                    memory: a.memory.map(bytes).unwrap_or_default(),
-                    age: a.run_secs.map(duration).unwrap_or_default(),
+                    cpu: format!("{:.1}%", a.cpu),
+                    memory: bytes(a.memory),
+                    age: duration(a.run_secs),
                     title: a.title,
                     kind: a.kind,
                     status: a.status,
                 }
             })
             .collect();
-        Self { summary, herdr_error: list.herdr_error, rows }
+        Self { summary, rex_error: list.rex_error, rows }
     }
 }
 
@@ -538,6 +538,7 @@ pub fn agent_label(status: &str) -> &'static str {
     match status {
         "blocked" => "Waiting for you",
         "working" => "Working",
+        "error" => "Error",
         "done" => "Done",
         "idle" => "Idle",
         "running" => "Running",

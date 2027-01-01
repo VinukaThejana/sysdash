@@ -388,7 +388,7 @@ A modal dialog, centred up to 780px wide on laptops and a bottom sheet on phones
 
 ### Agents
 
-The third tab with Processes and Storage (a bottom tab on phones). Rows under a 2px ink rule: a state label in semi-condensed 600 with its square (Working in ink with a blinking square, Idle and Done in ink-3, Running for agents outside herdr in ink-2, and Waiting for you as the one attention state, a soft yellow warn-wash flag with warn-ink text), the task title at 600 (500 ink-2 when idle or done) over an ink-3 caption of agent · workspace · folder, then CPU over memory right-aligned in tabular figures and the running time in ink-3. Waiting-for-you rows come first, then working ones. On phones the state sits on its own line above the title.
+The third tab with Processes and Storage (a bottom tab on phones). Rows under a 2px ink rule: a state label in semi-condensed 600 with its square (Working in ink with a blinking square, Idle and Done in ink-3, Running for agents outside Rex in ink-2, and Waiting for you as the one attention state, a soft yellow warn-wash flag with warn-ink text), the task title at 600 (500 ink-2 when idle or done) over an ink-3 caption of agent · Rex session · folder, then CPU over memory right-aligned in tabular figures and the running time in ink-3. Waiting-for-you rows come first, then working ones. On phones the state sits on its own line above the title.
 
 ### Storage browser
 

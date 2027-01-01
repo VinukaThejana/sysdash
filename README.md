@@ -21,10 +21,10 @@ a phone or laptop to see how the machine is doing and to manage its services.
   undoes it). System units whose file is in `/etc/systemd/system` belong to root: they are
   stopped and disabled, and you get the `sudo rm …` command to remove the file.
 - **Agents**: every AI coding agent running on the machine. Agents in
-  [herdr](https://herdr.dev) (optional) show their live
-  state (waiting for you, working, done, idle), the task title the agent set, and their
-  workspace and folder; agent processes outside herdr (claude, codex, opencode, gemini,
-  aider and others, found by process name) show as "running". Each agent's CPU and memory
+  [Rex](https://www.superlogical.com/rex) (optional) show the live state they report
+  (waiting for you, working, done, idle, error), their terminal's title, and their Rex
+  session and folder; agent processes outside Rex, or that report no state to it (claude,
+  codex, opencode, gemini, aider and others, found by process name), show as "running". Each agent's CPU and memory
   include everything it spawned. Waiting-for-you agents are listed first. A tab beside
   Processes and Storage on laptops, a bottom tab on phones, and a section in the terminal
   view and `curl` text.
@@ -67,7 +67,7 @@ service with a login session but no shell, and switches the console font to Term
 
 - Linux with systemd (services and logs come from systemd and `journalctl`)
 - A recent stable [Rust](https://rustup.rs), to build it
-- Optional: [herdr](https://herdr.dev), for live agent states
+- Optional: [Rex](https://www.superlogical.com/rex) with `rex skill setup` done, for live agent states
 
 ## Install
 
@@ -146,7 +146,7 @@ Layout:
 - `src/metrics.rs`: background sampler publishing a stats snapshot every 2 s
 - `src/systemd.rs`: service list, details, actions and logs
 - `src/storage.rs`: the disk-usage scan, its index, browsing and deletes
-- `src/agents.rs`: herdr's agents joined with agent process stats
+- `src/agents.rs`: Rex's agent states joined with agent process stats
 - `src/views.rs`: view models and formatting for the templates
 - `src/routes.rs`: HTTP routes
 - `templates/`, `assets/`: Askama templates, CSS and JS (htmx + idiomorph vendored)
