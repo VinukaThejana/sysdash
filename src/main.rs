@@ -4,6 +4,7 @@
 //! Usage: `sysdash` runs the web server; `sysdash tui` shows the main stats in the terminal, in
 //! the terminal theme's colours (`--truecolor` for the web dashboard's exact pastels), and
 //! `sysdash tui cpu` (or another [`Panel`]) shows one part of them.
+//! `sysdash rex` tiles those parts into a Rex session.
 //!
 //! Configuration (environment):
 //! - `BIND` — defaults to `127.0.0.1:8091`, this machine only. Set it to a private address
@@ -12,6 +13,7 @@
 
 mod agents;
 mod metrics;
+mod rex;
 mod routes;
 mod storage;
 mod systemd;
@@ -47,9 +49,28 @@ async fn main() -> std::io::Result<()> {
                 }
             };
         }
+        Some("rex") => {
+            let args: Vec<String> = env::args().skip(2).collect();
+            let fresh = match args.iter().map(String::as_str).collect::<Vec<_>>()[..] {
+                [] => false,
+                ["--fresh"] => true,
+                _ => {
+                    eprintln!("usage: sysdash rex [--fresh]");
+                    std::process::exit(2);
+                }
+            };
+            match rex::open(fresh).await {
+                Ok(message) => println!("{message}"),
+                Err(e) => {
+                    eprintln!("sysdash: {e}");
+                    std::process::exit(1);
+                }
+            }
+            return Ok(());
+        }
         Some("-h" | "--help" | "help") => {
             println!(
-                "usage: sysdash [tui [PANEL] [--truecolor]]\n  (none)  run the web dashboard (BIND, default 127.0.0.1:8091)\n  tui     show the main stats in this terminal in its own theme colours; q quits\n          PANEL shows one part to fit a small pane: cpu, memory, storage, network,\n          agents or processes\n          --truecolor uses the web dashboard's exact pastels instead"
+                "usage: sysdash [tui [PANEL] [--truecolor] | rex [--fresh]]\n  (none)  run the web dashboard (BIND, default 127.0.0.1:8091)\n  tui     show the main stats in this terminal in its own theme colours; q quits\n          PANEL shows one part to fit a small pane: cpu, memory, storage, network,\n          agents or processes\n          --truecolor uses the web dashboard's exact pastels instead\n  rex     open those parts as a Rex session named sys, laid out for a phone\n          --fresh closes an existing sys session and builds a new one"
             );
             return Ok(());
         }

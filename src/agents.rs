@@ -77,14 +77,14 @@ struct RexAgent {
 }
 
 #[derive(Deserialize)]
-struct SessionList {
-    sessions: Vec<Session>,
+pub struct SessionList {
+    pub sessions: Vec<Session>,
 }
 #[derive(Deserialize)]
-struct Session {
-    session_id: String,
+pub struct Session {
+    pub session_id: String,
     #[serde(default)]
-    label: String,
+    pub label: String,
 }
 #[derive(Deserialize)]
 struct BlockList {
@@ -229,7 +229,7 @@ async fn terminal_agent(rex: &Path, session: &Session, block: String) -> Option<
 }
 
 /// Calls a Rex API method; never starts a Rex server that isn't running.
-async fn call<T: DeserializeOwned>(rex: &Path, method: &str, params: serde_json::Value) -> Result<T, String> {
+pub async fn call<T: DeserializeOwned>(rex: &Path, method: &str, params: serde_json::Value) -> Result<T, String> {
     let out = Command::new(rex)
         .args(["--autostart=false", "api", "call", method, &params.to_string()])
         .kill_on_drop(true)
@@ -244,7 +244,7 @@ async fn call<T: DeserializeOwned>(rex: &Path, method: &str, params: serde_json:
 }
 
 /// The first `name` on PATH.
-fn on_path(name: &str) -> Option<PathBuf> {
+pub fn on_path(name: &str) -> Option<PathBuf> {
     std::env::split_paths(&std::env::var_os("PATH")?).map(|dir| dir.join(name)).find(|p| p.is_file())
 }
 

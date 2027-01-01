@@ -60,9 +60,11 @@ network cyan, failure red, warnings yellow), so both views follow your theme, li
 pastels instead.
 
 `sysdash tui cpu` shows one part sized for a small pane (also `memory`, `storage` with the
-battery, `network`, `agents` and `processes`). `deploy/rex.sh` tiles them into a
-[Rex](https://www.superlogical.com/rex) session named `sys`, laid out for a phone. Rex reopens
-plain shells after its server restarts, so close the session and run the script again then.
+battery, `network`, `agents` and `processes`).
+
+`sysdash rex` tiles those parts into a [Rex](https://www.superlogical.com/rex) session named
+`sys`, laid out for a phone. Rex reopens plain shells after its server restarts; `sysdash rex
+--fresh` closes the session and builds it again.
 
 `deploy/console.sh` (run with sudo) shows the view on tty1 in place of the login prompt, as a
 service with a login session but no shell, and switches the console font to Terminus.
@@ -154,4 +156,6 @@ Layout:
 - `src/agents.rs`: Rex's agent states joined with agent process stats
 - `src/views.rs`: view models and formatting for the templates
 - `src/routes.rs`: HTTP routes
+- `src/tui.rs`, `src/tui/panel.rs`: the terminal view, whole and in parts
+- `src/rex.rs`: the Rex session of those parts
 - `templates/`, `assets/`: Askama templates, CSS and JS (htmx + idiomorph vendored)

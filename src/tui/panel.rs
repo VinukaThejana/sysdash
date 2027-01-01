@@ -44,22 +44,30 @@ pub enum Panel {
 }
 
 impl Panel {
-    pub const NAMES: &str = "cpu, memory, storage, network, agents, processes";
+    pub const ALL: [Self; 6] =
+        [Self::Cpu, Self::Memory, Self::Storage, Self::Network, Self::Agents, Self::Processes];
+
+    /// Its name on the command line.
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::Cpu => "cpu",
+            Self::Memory => "memory",
+            Self::Storage => "storage",
+            Self::Network => "network",
+            Self::Agents => "agents",
+            Self::Processes => "processes",
+        }
+    }
 }
 
 impl FromStr for Panel {
     type Err = String;
 
     fn from_str(s: &str) -> Result<Self, Self::Err> {
-        Ok(match s {
-            "cpu" => Self::Cpu,
-            "memory" => Self::Memory,
-            "storage" => Self::Storage,
-            "network" => Self::Network,
-            "agents" => Self::Agents,
-            "processes" => Self::Processes,
-            _ => return Err(format!("unknown panel {s:?}; one of {}", Self::NAMES)),
-        })
+        Self::ALL
+            .into_iter()
+            .find(|p| p.name() == s)
+            .ok_or_else(|| format!("unknown panel {s:?}; one of {}", Self::ALL.map(Self::name).join(", ")))
     }
 }
 
@@ -447,7 +455,7 @@ mod tests {
             ..Snapshot::default()
         };
         let extra = Extra { rx: VecDeque::from([1.0]), ..Extra::default() };
-        for panel in [Panel::Cpu, Panel::Memory, Panel::Storage, Panel::Network, Panel::Agents, Panel::Processes] {
+        for panel in Panel::ALL {
             for (width, height) in [(1, 1), (3, 2), (52, 1), (52, 4), (52, 7), (52, 43), (200, 60)] {
                 let mut terminal = Terminal::new(TestBackend::new(width, height)).unwrap();
                 terminal.draw(|f| draw(f, panel, &s, &extra, &Palette::ANSI)).unwrap();
